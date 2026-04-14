@@ -1,0 +1,598 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#E01A2B;--red2:#FF2D3F;--red-dim:#8B0F1A;--red-glow:rgba(224,26,43,0.22);
+  --bg:#0D0D0D;--bg2:#161616;--bg3:#1F1F1F;--bg4:#2A2A2A;
+  --white:#FFFFFF;--muted:#888;--muted2:#444;
+  --green:#00C97A;--amber:#F5A623;--gold:#FFD700;
+  --tbv:#E01A2B;
+  --font-head:'Rajdhani',sans-serif;--font-body:'Inter',sans-serif;
+}
+body{background:var(--bg);color:var(--white);font-family:var(--font-body);min-height:640px;overflow-x:hidden}
+#app{display:flex;flex-direction:column;min-height:640px;max-width:430px;margin:0 auto;background:var(--bg);border-left:0.5px solid #1e1e1e;border-right:0.5px solid #1e1e1e}
+#topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px;border-bottom:0.5px solid #222}
+.logo{font-family:var(--font-head);font-size:22px;font-weight:700;letter-spacing:1px;color:var(--white)}
+.logo span{color:var(--red)}
+.tbv-price-pill{font-size:11px;background:rgba(224,26,43,.12);border:0.5px solid rgba(224,26,43,.3);border-radius:20px;padding:3px 10px;color:var(--red2);font-weight:600;letter-spacing:.3px}
+.notif-btn{width:34px;height:34px;border-radius:50%;background:var(--bg3);border:0.5px solid #2e2e2e;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.notif-dot{width:7px;height:7px;background:var(--red);border-radius:50%;position:absolute;top:6px;right:7px;border:1.5px solid var(--bg)}
+#screens{flex:1;overflow-y:auto;padding-bottom:72px;scrollbar-width:none}
+#screens::-webkit-scrollbar{display:none}
+.screen{display:none;padding:16px 18px}
+.screen.active{display:block}
+#nav{position:sticky;bottom:0;display:flex;background:var(--bg2);border-top:0.5px solid #222;padding:6px 0 10px;z-index:10}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;opacity:.4;transition:opacity .2s}
+.nav-item.active{opacity:1}
+.nav-item svg{width:20px;height:20px}
+.nav-label{font-size:10px;font-weight:500;color:var(--white)}
+.nav-item.active .nav-label{color:var(--red)}
+.nav-item.active .ni{fill:var(--red)}
+.ni{fill:#888;transition:fill .2s}
+.card{background:var(--bg2);border-radius:14px;border:0.5px solid #252525;padding:16px;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.hero-card{background:linear-gradient(135deg,#1a0608 0%,#260a0e 45%,#1a0608 100%);border:0.5px solid #3a1015;border-radius:18px;padding:22px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero-card::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(224,26,43,.2) 0%,transparent 70%);pointer-events:none}
+.hero-label{font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px}
+.hero-bal{font-family:var(--font-head);font-size:38px;font-weight:700;color:var(--white);letter-spacing:1px;line-height:1.1}
+.hero-bal .unit{font-size:16px;color:var(--red2);margin-right:5px;font-weight:600}
+.hero-sub{font-size:12px;color:rgba(255,255,255,.35);margin-top:3px}
+.hero-change{display:inline-flex;align-items:center;gap:4px;background:rgba(0,201,122,.12);border:0.5px solid rgba(0,201,122,.25);border-radius:20px;padding:3px 10px;font-size:12px;color:var(--green);margin-top:10px;font-weight:500}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:var(--bg2);border-radius:12px;border:0.5px solid #252525;padding:13px 10px;text-align:center}
+.stat-val{font-family:var(--font-head);font-size:17px;font-weight:700;color:var(--white);margin-bottom:2px}
+.stat-lbl{font-size:10px;color:var(--muted);letter-spacing:.4px}
+.mine-ring-wrap{display:flex;justify-content:center;align-items:center;padding:8px 0 14px;position:relative}
+.mine-ring-outer{width:160px;height:160px;border-radius:50%;border:2px solid var(--red-dim);display:flex;align-items:center;justify-content:center;position:relative;animation:spin-slow 8s linear infinite}
+.mine-ring-inner{width:124px;height:124px;border-radius:50%;background:radial-gradient(circle,#200508 0%,#0d0d0d 100%);border:1.5px solid #3a1015;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.mine-pct{font-family:var(--font-head);font-size:28px;font-weight:700;color:var(--red2)}
+.mine-status{font-size:10px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--red2);animation:pulse 1.4s ease-in-out infinite}
+@keyframes spin-slow{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+.mine-ring-outer::before{content:'';position:absolute;top:-4px;left:50%;width:10px;height:10px;background:var(--red2);border-radius:50%;transform:translateX(-50%);box-shadow:0 0 12px var(--red2)}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.plan-card{background:var(--bg2);border:0.5px solid #252525;border-radius:14px;padding:14px;cursor:pointer;transition:border-color .2s,transform .15s}
+.plan-card:hover{border-color:var(--red-dim);transform:translateY(-2px)}
+.plan-card.hot{border:1.5px solid var(--red);background:linear-gradient(135deg,#1a0608,#0d0d0d)}
+.plan-badge{display:inline-block;background:var(--red);color:var(--white);font-size:9px;font-weight:600;padding:2px 7px;border-radius:20px;letter-spacing:.5px;margin-bottom:8px}
+.plan-name{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--white);margin-bottom:3px}
+.plan-rate{font-size:12px;color:var(--green);font-weight:500;margin-bottom:8px}
+.plan-price{font-family:var(--font-head);font-size:18px;font-weight:700;color:var(--white)}
+.plan-price span{font-size:12px;color:var(--muted);font-weight:400}
+.wtabs{display:flex;gap:8px;margin-bottom:14px}
+.wtab{flex:1;padding:9px;text-align:center;border-radius:10px;border:0.5px solid #252525;font-size:13px;font-weight:500;cursor:pointer;background:var(--bg2);color:var(--muted);transition:all .2s}
+.wtab.active{background:var(--red);color:var(--white);border-color:var(--red)}
+.txn-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:0.5px solid #1a1a1a}
+.txn-row:last-child{border-bottom:none}
+.txn-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.txn-label{font-size:13px;font-weight:500;color:var(--white);margin-bottom:1px}
+.txn-date{font-size:11px;color:var(--muted)}
+.txn-amt{text-align:right;font-family:var(--font-head);font-size:14px;font-weight:700}
+.txn-amt.pos{color:var(--green)}
+.txn-amt.neg{color:var(--red2)}
+.txn-status{font-size:10px;color:var(--muted);text-align:right}
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;display:block}
+.form-input{width:100%;background:var(--bg3);border:0.5px solid #2e2e2e;border-radius:10px;padding:12px 14px;color:var(--white);font-size:14px;font-family:var(--font-body);outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--red)}
+.btn-primary{width:100%;padding:14px;background:var(--red);color:var(--white);border:none;border-radius:12px;font-family:var(--font-head);font-size:17px;font-weight:700;letter-spacing:.8px;cursor:pointer;transition:background .2s,transform .1s}
+.btn-primary:hover{background:var(--red2)}
+.btn-primary:active{transform:scale(.98)}
+.btn-outline{padding:11px;border:0.5px solid var(--red);background:transparent;color:var(--red);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-body);transition:all .2s}
+.btn-outline:hover{background:var(--red);color:var(--white)}
+.addr-box{background:var(--bg3);border:0.5px solid #2e2e2e;border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.addr-txt{font-size:12px;color:var(--muted);word-break:break-all;flex:1}
+.copy-btn{background:var(--red);color:var(--white);border:none;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0}
+.qr-wrap{display:flex;justify-content:center;margin:10px 0 16px}
+.qr-box{width:120px;height:120px;background:var(--white);border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(7,1fr);gap:1.5px}
+.ref-code-box{background:linear-gradient(135deg,#1a0608,#0d0d0d);border:1.5px dashed var(--red-dim);border-radius:14px;padding:18px;text-align:center;margin-bottom:14px}
+.ref-code{font-family:var(--font-head);font-size:28px;font-weight:700;color:var(--red2);letter-spacing:3px}
+.ref-share-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.avatar-wrap{display:flex;flex-direction:column;align-items:center;padding:20px 0 14px}
+.avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--red),#7a0d15);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--white);margin-bottom:10px;border:2px solid var(--red-dim)}
+.menu-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:0.5px solid #1a1a1a;cursor:pointer}
+.menu-item:last-child{border-bottom:none}
+.menu-icon-box{width:36px;height:36px;border-radius:10px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:16px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--white);letter-spacing:.3px}
+.sec-link{font-size:12px;color:var(--red2);cursor:pointer;font-weight:500}
+.hash-chart{display:flex;align-items:flex-end;gap:4px;height:60px;padding:0 2px}
+.hash-bar{flex:1;background:var(--red);border-radius:3px 3px 0 0;opacity:.7;min-height:4px}
+.badge-online{display:inline-flex;align-items:center;gap:5px;background:rgba(0,201,122,.1);border:0.5px solid rgba(0,201,122,.25);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--green)}
+.badge-online::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+/* ── CONVERT SCREEN ── */
+.convert-hero{background:linear-gradient(135deg,#1a0608,#260a0e,#1a0608);border:0.5px solid #3a1015;border-radius:18px;padding:20px;margin-bottom:14px;text-align:center;position:relative;overflow:hidden}
+.convert-hero::before{content:'';position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:200px;height:100px;background:radial-gradient(ellipse,rgba(224,26,43,.2) 0%,transparent 70%);pointer-events:none}
+.tbv-coin{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#E01A2B,#7a0d15);border:2.5px solid rgba(255,45,63,.4);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-family:var(--font-head);font-size:18px;font-weight:700;color:var(--white);letter-spacing:1px;box-shadow:0 0 24px rgba(224,26,43,.3)}
+.convert-arrow{text-align:center;font-size:22px;color:var(--red2);margin:4px 0;line-height:1}
+.verify-fee-box{background:linear-gradient(135deg,rgba(224,26,43,.08),rgba(224,26,43,.04));border:1px solid rgba(224,26,43,.25);border-radius:14px;padding:16px;margin-bottom:14px}
+.fee-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fee-row:last-child{margin-bottom:0;padding-top:8px;border-top:0.5px solid rgba(224,26,43,.15)}
+.fee-label{font-size:12px;color:var(--muted)}
+.fee-val{font-size:13px;font-weight:600;color:var(--white)}
+.fee-val.highlight{color:var(--red2);font-family:var(--font-head);font-size:16px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal-sheet{background:var(--bg2);border-radius:20px 20px 0 0;border-top:0.5px solid #333;padding:24px 20px 32px;width:100%;max-width:430px}
+.modal-title{font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--white);margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+.success-icon{width:64px;height:64px;border-radius:50%;background:rgba(0,201,122,.12);border:1.5px solid rgba(0,201,122,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:28px}
+
+/* ── ABOUT SCREEN ── */
+.about-hero{background:linear-gradient(160deg,#1a0608 0%,#260a0e 50%,#1a0608 100%);border-radius:18px;padding:24px 20px;margin-bottom:16px;position:relative;overflow:hidden;text-align:center}
+.about-hero::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(224,26,43,.15) 0%,transparent 65%);pointer-events:none}
+.about-hero::after{content:'';position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(255,45,63,.1) 0%,transparent 65%);pointer-events:none}
+.coin-logo-big{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#E01A2B,#7a0d15);border:3px solid rgba(255,45,63,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 0 40px rgba(224,26,43,.3)}
+.coin-logo-big .coin-sym{font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--white);letter-spacing:1px}
+.coin-logo-big .coin-sub{font-size:9px;color:rgba(255,255,255,.5);letter-spacing:.5px}
+.about-name{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--white);letter-spacing:.5px;margin-bottom:4px}
+.about-ticker{display:inline-block;background:rgba(224,26,43,.15);border:0.5px solid rgba(224,26,43,.4);border-radius:20px;padding:4px 14px;font-size:13px;font-weight:600;color:var(--red2);letter-spacing:1px;margin-bottom:12px}
+.about-tagline{font-size:13px;color:rgba(255,255,255,.5);line-height:1.6;max-width:300px;margin:0 auto}
+.airdrop-banner{background:linear-gradient(135deg,rgba(255,215,0,.08),rgba(224,26,43,.08));border:1px solid rgba(255,215,0,.25);border-radius:16px;padding:18px;margin-bottom:14px;display:flex;gap:14px;align-items:flex-start}
+.airdrop-icon{font-size:28px;flex-shrink:0;margin-top:2px}
+.airdrop-title{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--gold);margin-bottom:4px}
+.airdrop-text{font-size:12px;color:rgba(255,255,255,.6);line-height:1.6}
+.roadmap-item{display:flex;gap:14px;margin-bottom:16px;position:relative}
+.roadmap-item:not(:last-child)::after{content:'';position:absolute;left:17px;top:38px;width:1.5px;height:calc(100% + 2px);background:linear-gradient(to bottom,rgba(224,26,43,.3),transparent)}
+.rm-dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--red-dim);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;font-weight:700;font-family:var(--font-head);color:var(--red2);background:var(--bg)}
+.rm-dot.done{background:rgba(224,26,43,.12);border-color:var(--red)}
+.rm-title{font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px}
+.rm-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.rm-badge{display:inline-block;font-size:9px;font-weight:600;padding:1.5px 7px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.rm-badge.live{background:rgba(0,201,122,.15);color:var(--green);border:0.5px solid rgba(0,201,122,.3)}
+.rm-badge.soon{background:rgba(245,166,35,.12);color:var(--amber);border:0.5px solid rgba(245,166,35,.25)}
+.rm-badge.future{background:rgba(224,26,43,.1);color:var(--red2);border:0.5px solid rgba(224,26,43,.2)}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.feature-card{background:var(--bg2);border:0.5px solid #252525;border-radius:14px;padding:14px}
+.feature-icon{font-size:22px;margin-bottom:8px}
+.feature-title{font-size:13px;font-weight:600;color:var(--white);margin-bottom:3px}
+.feature-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.tokenomics-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid #1e1e1e}
+.tokenomics-row:last-child{border-bottom:none}
+.tok-bar-wrap{flex:1;height:6px;background:#222;border-radius:3px;overflow:hidden}
+.tok-bar{height:100%;border-radius:3px;background:var(--red)}
+.tok-label{font-size:12px;color:var(--white);font-weight:500;width:110px;flex-shrink:0}
+.tok-pct{font-size:12px;color:var(--red2);font-weight:600;width:36px;text-align:right;flex-shrink:0}
+
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);color:var(--white);font-size:13px;padding:9px 18px;border-radius:20px;border:0.5px solid var(--red-dim);opacity:0;transition:all .3s;z-index:99;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+
+<div id="app">
+  <div id="topbar">
+    <div class="logo">My<span>mining</span></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="tbv-price-pill">TBV — Pre-Launch</div>
+      <div class="notif-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg><div class="notif-dot"></div></div>
+    </div>
+  </div>
+
+  <div id="screens">
+
+    <!-- HOME -->
+    <div class="screen active" id="screen-home">
+      <div class="hero-card">
+        <div class="hero-label">Total TBV Mined</div>
+        <div class="hero-bal"><span class="unit">TBV</span><span id="bal-num">4,287.56</span></div>
+        <div class="hero-sub">Pre-listing · value unlocks on exchange</div>
+        <div class="hero-change">▲ +2.4% efficiency today</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-val" style="color:var(--red2)">142 TH/s</div><div class="stat-lbl">Hashrate</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--green)">18.4 TBV</div><div class="stat-lbl">Today</div></div>
+        <div class="stat-card"><div class="stat-val">99.8%</div><div class="stat-lbl">Uptime</div></div>
+      </div>
+      <div class="card">
+        <div class="sec-head"><span class="sec-title">Active Mining</span><span class="badge-online">LIVE</span></div>
+        <div class="mine-ring-wrap">
+          <div class="mine-ring-outer">
+            <div class="mine-ring-inner">
+              <div class="mine-pct">87%</div>
+              <div class="mine-status">Efficiency</div>
+              <div class="pulse-dot"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 4px">
+          <span>Workers: <span style="color:var(--white);font-weight:500">6 / 6</span></span>
+          <span>Power: <span style="color:var(--white);font-weight:500">3.2 kW</span></span>
+          <span>Temp: <span style="color:var(--amber);font-weight:500">71°C</span></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-head"><span class="sec-title">Hashrate (24h)</span><span style="font-size:11px;color:var(--muted)">TH/s</span></div>
+        <div class="hash-chart" id="hashchart"></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:6px;padding:0 2px"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>Now</span></div>
+      </div>
+      <div class="sec-head"><span class="sec-title">Mining Plans</span><span class="sec-link">See all</span></div>
+      <div class="plan-grid">
+        <div class="plan-card"><div class="plan-name">Starter</div><div class="plan-rate">+1.5% daily</div><div class="plan-price">$50 <span>/ plan</span></div></div>
+        <div class="plan-card hot"><div class="plan-badge">HOT</div><div class="plan-name">Pro</div><div class="plan-rate">+3.2% daily</div><div class="plan-price">$500 <span>/ plan</span></div></div>
+        <div class="plan-card"><div class="plan-name">Advanced</div><div class="plan-rate">+2.1% daily</div><div class="plan-price">$200 <span>/ plan</span></div></div>
+        <div class="plan-card"><div class="plan-name">Elite</div><div class="plan-rate">+5.0% daily</div><div class="plan-price">$2,000 <span>/ plan</span></div></div>
+      </div>
+    </div>
+
+    <!-- WALLET -->
+    <div class="screen" id="screen-wallet">
+      <div class="hero-card" style="margin-top:4px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <div class="tbv-coin" style="width:44px;height:44px;font-size:14px;margin:0;flex-shrink:0">TBV</div>
+          <div>
+            <div class="hero-label" style="margin:0 0 2px">TBV Balance</div>
+            <div style="font-family:var(--font-head);font-size:28px;font-weight:700;color:var(--white);line-height:1"><span id="wallet-bal">4,287.56</span></div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:rgba(255,255,255,.35);margin-bottom:14px">Unverified · Convert to unlock full value</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-primary" style="flex:1;padding:10px;font-size:13px" onclick="navToScreen('deposit')">Deposit</button>
+          <button class="btn-primary" style="flex:1;padding:10px;font-size:13px;background:transparent;border:1.5px solid var(--red)" onclick="navToScreen('withdraw')">Withdraw</button>
+          <button class="btn-primary" style="flex:1;padding:10px;font-size:13px;background:rgba(224,26,43,.12);border:1.5px solid var(--red-dim);color:var(--red2)" onclick="navToScreen('convert')">Convert</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">TBV Breakdown</div>
+        <div class="txn-row">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(136,136,136,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);flex-shrink:0">RAW</div>
+          <div style="flex:1"><div class="txn-label">Raw Mined TBV</div><div class="txn-date">From active mining</div></div>
+          <div><div class="txn-amt" style="color:var(--white)">3,987.56</div><div class="txn-status">Unverified</div></div>
+        </div>
+        <div class="txn-row">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(0,201,122,.1);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--green);flex-shrink:0">VRF</div>
+          <div style="flex:1"><div class="txn-label">Verified TBV</div><div class="txn-date">Ready for listing</div></div>
+          <div><div class="txn-amt pos">300.00</div><div class="txn-status">Verified ✓</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-head"><span class="sec-title">Recent Transactions</span></div>
+        <div class="txn-row">
+          <div class="txn-icon" style="background:rgba(0,201,122,.1)">⬇</div>
+          <div style="flex:1"><div class="txn-label">Mining Payout</div><div class="txn-date">Today, 09:14 AM</div></div>
+          <div><div class="txn-amt pos">+18.4 TBV</div><div class="txn-status">Completed</div></div>
+        </div>
+        <div class="txn-row">
+          <div class="txn-icon" style="background:rgba(0,201,122,.1)">🔐</div>
+          <div style="flex:1"><div class="txn-label">Coin Verification</div><div class="txn-date">Yesterday, 2:10 PM</div></div>
+          <div><div class="txn-amt pos">+300 TBV</div><div class="txn-status">Fee $1.00 paid</div></div>
+        </div>
+        <div class="txn-row">
+          <div class="txn-icon" style="background:rgba(224,26,43,.1)">⬆</div>
+          <div style="flex:1"><div class="txn-label">Withdrawal</div><div class="txn-date">Apr 12, 10:00 AM</div></div>
+          <div><div class="txn-amt neg">-500 TBV</div><div class="txn-status">Completed</div></div>
+        </div>
+        <div class="txn-row">
+          <div class="txn-icon" style="background:rgba(255,215,0,.1)">🎁</div>
+          <div style="flex:1"><div class="txn-label">Airdrop Reward</div><div class="txn-date">Apr 10, 8:00 AM</div></div>
+          <div><div class="txn-amt pos">+250 TBV</div><div class="txn-status">Completed</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPOSIT -->
+    <div class="screen" id="screen-deposit">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+        <div onclick="navToScreen('wallet')" style="cursor:pointer;color:var(--red2);font-size:22px;line-height:1">←</div>
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:700">Deposit TBV</div>
+      </div>
+      <div class="card" style="text-align:center;margin-bottom:14px">
+        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(224,26,43,.08);border:0.5px solid rgba(224,26,43,.2);border-radius:10px;padding:8px 14px;margin-bottom:14px">
+          <div class="tbv-coin" style="width:28px;height:28px;font-size:10px;margin:0">TBV</div>
+          <span style="font-weight:600;font-size:14px">TBV Coin</span>
+          <span style="font-size:11px;color:var(--muted)">· Native Network</span>
+        </div>
+        <div class="card-title">Your TBV deposit address</div>
+        <div class="qr-wrap"><div class="qr-box" id="qrbox"></div></div>
+        <div class="addr-box">
+          <div class="addr-txt" id="dep-addr">TBV1qxy2kgdygjrsqtzq2n0yrf2493p83mm9x</div>
+          <button class="copy-btn" onclick="copyAddr()">Copy</button>
+        </div>
+        <div style="background:rgba(245,166,35,.07);border:0.5px solid rgba(245,166,35,.2);border-radius:10px;padding:10px 12px;font-size:12px;color:rgba(245,166,35,.9);line-height:1.6;text-align:left">
+          ⚠ Send only TBV to this address. Minimum deposit: 10 TBV. Deposits require 2 confirmations.
+        </div>
+      </div>
+    </div>
+
+    <!-- WITHDRAW -->
+    <div class="screen" id="screen-withdraw">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+        <div onclick="navToScreen('wallet')" style="cursor:pointer;color:var(--red2);font-size:22px;line-height:1">←</div>
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:700">Withdraw TBV</div>
+      </div>
+      <div style="background:rgba(0,201,122,.06);border:0.5px solid rgba(0,201,122,.2);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:rgba(0,201,122,.9);line-height:1.5">
+        ✓ Only <strong>Verified TBV</strong> can be withdrawn. Convert your raw mined coins first.
+      </div>
+      <div class="form-group">
+        <label class="form-label">Destination TBV address</label>
+        <input class="form-input" type="text" placeholder="Enter TBV wallet address">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Amount (TBV)</label>
+        <div style="position:relative">
+          <input class="form-input" type="number" placeholder="0.00" style="padding-right:70px">
+          <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--red2);font-weight:600;cursor:pointer">MAX</span>
+        </div>
+      </div>
+      <div class="card" style="padding:12px;margin-bottom:14px">
+        <div class="fee-row"><span class="fee-label">Verified TBV available</span><span class="fee-val" style="color:var(--green)">300.00 TBV</span></div>
+        <div class="fee-row"><span class="fee-label">Network fee</span><span class="fee-val" style="color:var(--amber)">0.5 TBV</span></div>
+        <div class="fee-row"><span class="fee-label">Minimum withdrawal</span><span class="fee-val">20 TBV</span></div>
+      </div>
+      <button class="btn-primary" onclick="toast('Withdrawal submitted! Processing…')">Confirm Withdrawal</button>
+    </div>
+
+    <!-- CONVERT -->
+    <div class="screen" id="screen-convert">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+        <div onclick="navToScreen('wallet')" style="cursor:pointer;color:var(--red2);font-size:22px;line-height:1">←</div>
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:700">Convert & Verify</div>
+      </div>
+
+      <div class="convert-hero">
+        <div style="font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px">Conversion flow</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:16px">
+          <div style="text-align:center">
+            <div style="width:56px;height:56px;border-radius:50%;background:#1e1e1e;border:1px solid #333;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:11px;font-weight:700;color:var(--muted)">RAW</div>
+            <div style="font-size:11px;color:var(--muted)">Mined TBV</div>
+          </div>
+          <div style="font-size:20px;color:var(--red2)">→</div>
+          <div style="text-align:center">
+            <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#E01A2B,#7a0d15);border:2px solid rgba(255,45,63,.35);display:flex;align-items:center;justify-content:center;margin:0 auto 6px;box-shadow:0 0 18px rgba(224,26,43,.3)"><span style="font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--white)">TBV</span></div>
+            <div style="font-size:11px;color:var(--green)">Verified TBV</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;font-size:12px;color:rgba(255,255,255,.4);line-height:1.5">Verified TBV is tradeable on listing platforms and eligible for mega rewards at launch.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Amount to convert (TBV)</label>
+        <div style="position:relative">
+          <input class="form-input" id="convert-amt" type="number" placeholder="0.00" style="padding-right:70px" oninput="updateConvert(this.value)">
+          <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--red2);font-weight:600;cursor:pointer" onclick="document.getElementById('convert-amt').value=3987.56;updateConvert(3987.56)">MAX</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:5px">Available: <span style="color:var(--white);font-weight:500">3,987.56 TBV</span></div>
+      </div>
+
+      <div class="verify-fee-box">
+        <div class="fee-row"><span class="fee-label">TBV to convert</span><span class="fee-val" id="cv-amount">—</span></div>
+        <div class="fee-row"><span class="fee-label">You will receive</span><span class="fee-val" style="color:var(--green)" id="cv-receive">—</span></div>
+        <div class="fee-row">
+          <span class="fee-label">Verification fee</span>
+          <span class="fee-val highlight">$1.00 USD</span>
+        </div>
+      </div>
+
+      <div style="background:rgba(224,26,43,.06);border:0.5px solid rgba(224,26,43,.18);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:rgba(255,255,255,.55);line-height:1.6">
+        🔐 A <strong style="color:var(--white)">$1.00 verification fee</strong> is charged per conversion request. This fee supports TBV coin listing on exchange platforms — contributing directly to your coin's future value.
+      </div>
+
+      <button class="btn-primary" id="convert-btn" onclick="openConvertModal()" style="opacity:.5;pointer-events:none">Pay $1 & Verify TBV</button>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="screen" id="screen-about">
+      <div class="about-hero">
+        <div class="coin-logo-big"><div class="coin-sym">TBV</div><div class="coin-sub">COIN</div></div>
+        <div class="about-name">TBV Coin</div>
+        <div class="about-ticker">$TBV</div>
+        <div class="about-tagline">The next-generation utility token powering the Mymining ecosystem — mine it today, trade it tomorrow.</div>
+      </div>
+
+      <div class="airdrop-banner">
+        <div class="airdrop-icon">🪂</div>
+        <div>
+          <div class="airdrop-title">Launch Airdrop — Happening Now</div>
+          <div class="airdrop-text">We are distributing free TBV coins to early miners and community members as we build toward our official launch. Every coin you mine today is recorded on-chain and will carry full value once $TBV goes live on trading platforms. Don't miss your window — airdrop slots are limited.</div>
+        </div>
+      </div>
+
+      <div class="airdrop-banner" style="background:linear-gradient(135deg,rgba(224,26,43,.08),rgba(255,45,63,.04));border-color:rgba(224,26,43,.25)">
+        <div class="airdrop-icon">🏆</div>
+        <div>
+          <div class="airdrop-title" style="color:var(--red2)">Mega Reward at Listing</div>
+          <div class="airdrop-text">When TBV officially lists on a major exchange, we will distribute a Mega Reward pool to the top miners and verified holders. The more TBV you have verified before listing day, the larger your share of the reward pool. Start converting your mined coins now to secure your position.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">What is TBV Coin?</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.65);line-height:1.8">
+          TBV is a utility token built on a secure, scalable blockchain. It powers the entire Mymining platform — from rewarding miners for their hashrate contributions to enabling peer-to-peer value transfer once listed on exchanges.<br><br>
+          Miners earn raw TBV daily. Raw coins can be converted into Verified TBV, the tradeable form of the token that will be recognized on exchange platforms at listing. The verification step ensures every circulating TBV is legitimate and backed by real mining activity, giving the token strong fundamentals from day one.
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="sec-head"><span class="sec-title">Roadmap</span></div>
+        <div class="roadmap-item">
+          <div class="rm-dot done">1</div>
+          <div><div class="rm-title">Platform Launch <span class="rm-badge live">LIVE</span></div><div class="rm-desc">Mymining app goes live. Users begin earning TBV through cloud mining plans. Airdrop distribution begins for early adopters.</div></div>
+        </div>
+        <div class="roadmap-item">
+          <div class="rm-dot done">2</div>
+          <div><div class="rm-title">Coin Verification System <span class="rm-badge live">LIVE</span></div><div class="rm-desc">Convert your mined raw TBV into Verified TBV. A $1 verification fee is applied per conversion to fund the listing campaign.</div></div>
+        </div>
+        <div class="roadmap-item">
+          <div class="rm-dot">3</div>
+          <div><div class="rm-title">Exchange Listing <span class="rm-badge soon">COMING SOON</span></div><div class="rm-desc">TBV lists on a major cryptocurrency exchange. Verified holders can sell, trade, and transfer freely. Mega Reward pool distributed.</div></div>
+        </div>
+        <div class="roadmap-item">
+          <div class="rm-dot">4</div>
+          <div><div class="rm-title">Ecosystem Expansion <span class="rm-badge future">FUTURE</span></div><div class="rm-desc">TBV becomes the native currency for in-platform purchases, staking rewards, and third-party integrations within the Mymining ecosystem.</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="sec-head"><span class="sec-title">Tokenomics</span></div>
+        <div class="tokenomics-row"><span class="tok-label">Mining Rewards</span><div class="tok-bar-wrap"><div class="tok-bar" style="width:40%"></div></div><span class="tok-pct">40%</span></div>
+        <div class="tokenomics-row"><span class="tok-label">Community Airdrop</span><div class="tok-bar-wrap"><div class="tok-bar" style="width:20%;background:#FFD700"></div></div><span class="tok-pct" style="color:var(--gold)">20%</span></div>
+        <div class="tokenomics-row"><span class="tok-label">Listing Reserve</span><div class="tok-bar-wrap"><div class="tok-bar" style="width:15%;background:var(--amber)"></div></div><span class="tok-pct" style="color:var(--amber)">15%</span></div>
+        <div class="tokenomics-row"><span class="tok-label">Team & Dev</span><div class="tok-bar-wrap"><div class="tok-bar" style="width:15%;background:#555"></div></div><span class="tok-pct" style="color:var(--muted)">15%</span></div>
+        <div class="tokenomics-row"><span class="tok-label">Ecosystem Fund</span><div class="tok-bar-wrap"><div class="tok-bar" style="width:10%;background:var(--green)"></div></div><span class="tok-pct" style="color:var(--green)">10%</span></div>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card"><div class="feature-icon">⛏️</div><div class="feature-title">Mine Daily</div><div class="feature-desc">Earn TBV every day through our cloud mining infrastructure.</div></div>
+        <div class="feature-card"><div class="feature-icon">🔐</div><div class="feature-title">Verify & Convert</div><div class="feature-desc">Turn raw mined coins into tradeable Verified TBV.</div></div>
+        <div class="feature-card"><div class="feature-icon">🪂</div><div class="feature-title">Airdrops</div><div class="feature-desc">Free TBV distributed to active users during launch phase.</div></div>
+        <div class="feature-card"><div class="feature-icon">📈</div><div class="feature-title">Exchange Listing</div><div class="feature-desc">TBV will be sellable on major platforms at official launch.</div></div>
+      </div>
+
+      <div style="text-align:center;padding:6px 0 10px">
+        <button onclick="sendPrompt('Tell me more about TBV coin and how I can maximize my earnings')" style="background:transparent;border:0.5px solid var(--red-dim);color:var(--red2);border-radius:10px;padding:10px 20px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-body)">Ask about TBV coin ↗</button>
+      </div>
+    </div>
+
+    <!-- REFERRAL -->
+    <div class="screen" id="screen-referral">
+      <div style="font-family:var(--font-head);font-size:22px;font-weight:700;margin-bottom:4px;margin-top:4px">Refer & Earn</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Earn 5% of your referrals' TBV earnings forever</div>
+      <div class="ref-code-box">
+        <div style="font-size:11px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px">Your referral code</div>
+        <div class="ref-code">MYM-X742</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.3);margin-top:8px">mymining.io/ref/MYM-X742</div>
+      </div>
+      <div class="ref-share-row">
+        <button class="btn-outline" onclick="toast('Link copied!')">Copy link</button>
+        <button class="btn-outline" onclick="toast('Shared!')">Share</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-val" style="color:var(--red2)">14</div><div class="stat-lbl">Referrals</div></div>
+        <div class="stat-card"><div class="stat-val" style="color:var(--green)">87 TBV</div><div class="stat-lbl">Earned</div></div>
+        <div class="stat-card"><div class="stat-val">5%</div><div class="stat-lbl">Rate</div></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="screen-profile">
+      <div class="avatar-wrap">
+        <div class="avatar">JD</div>
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:700;margin-bottom:2px">John Doe</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">ID: MMG-00742</div>
+        <div class="badge-online">Verified Account</div>
+      </div>
+      <div class="card">
+        <div class="menu-item"><div class="menu-icon-box">👤</div><div style="flex:1;font-size:14px;font-weight:500;color:var(--white)">Edit Profile</div><span style="color:var(--muted);font-size:18px">›</span></div>
+        <div class="menu-item"><div class="menu-icon-box">🔒</div><div style="flex:1;font-size:14px;font-weight:500;color:var(--white)">Security</div><span style="color:var(--muted);font-size:18px">›</span></div>
+        <div class="menu-item" onclick="navToScreen('about')"><div class="menu-icon-box" style="background:rgba(224,26,43,.1);font-size:14px;font-weight:700;color:var(--red2);font-family:var(--font-head)">TBV</div><div style="flex:1;font-size:14px;font-weight:500;color:var(--white)">About TBV Coin</div><span style="color:var(--muted);font-size:18px">›</span></div>
+        <div class="menu-item" onclick="navToScreen('referral')"><div class="menu-icon-box" style="background:rgba(224,26,43,.08)">🎁</div><div style="flex:1;font-size:14px;font-weight:500;color:var(--red2)">Refer & Earn</div><span style="color:var(--red2);font-size:18px">›</span></div>
+        <div class="menu-item" onclick="toast('Logged out')"><div class="menu-icon-box" style="background:rgba(224,26,43,.06)">🚪</div><div style="flex:1;font-size:14px;font-weight:500;color:var(--red)">Logout</div></div>
+      </div>
+      <div style="text-align:center;font-size:11px;color:var(--muted2);padding:8px 0">Mymining v1.0.0 · support@mymining.io</div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div id="nav">
+    <div class="nav-item active" id="nav-home" onclick="navClick('home',this)">
+      <svg viewBox="0 0 24 24"><path class="ni" d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/></svg>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" id="nav-wallet" onclick="navClick('wallet',this)">
+      <svg viewBox="0 0 24 24"><rect class="ni" x="2" y="7" width="20" height="13" rx="2" opacity=".5"/><rect class="ni" x="2" y="7" width="20" height="4"/><circle class="ni" cx="17" cy="15" r="1.5"/></svg>
+      <span class="nav-label">Wallet</span>
+    </div>
+    <div class="nav-item" id="nav-convert" onclick="navClick('convert',this)">
+      <svg viewBox="0 0 24 24"><path class="ni" d="M7 16V4m0 0L4 7m3-3l3 3M17 8v12m0 0l3-3m-3 3l-3-3" stroke="#888" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <span class="nav-label">Convert</span>
+    </div>
+    <div class="nav-item" id="nav-about" onclick="navClick('about',this)">
+      <svg viewBox="0 0 24 24"><circle class="ni" cx="12" cy="12" r="9" opacity=".4"/><path class="ni" d="M12 8v1m0 3v4" stroke="#888" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      <span class="nav-label">About</span>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="navClick('profile',this)">
+      <svg viewBox="0 0 24 24"><circle class="ni" cx="12" cy="8" r="4"/><path class="ni" d="M4 20c0-4 3.6-7 8-7s8 3 8 7" opacity=".5"/></svg>
+      <span class="nav-label">Profile</span>
+    </div>
+  </div>
+</div>
+
+<!-- CONVERT MODAL -->
+<div id="modal" style="display:none" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-sheet" id="modal-content"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// QR
+const qr=document.getElementById('qrbox');
+if(qr){for(let i=0;i<49;i++){const c=document.createElement('div');c.className='qr-cell';c.style.cssText='border-radius:1px;';c.style.background=Math.random()>.45?'#E01A2B':'white';qr.appendChild(c)}}
+
+// Hashrate bars
+const hc=document.getElementById('hashchart');
+if(hc){[65,72,68,80,75,90,88,95,70,82,87,91,85,78,88,92,76,83,95,88,90,87,82,91].forEach(v=>{const b=document.createElement('div');b.className='hash-bar';b.style.height=(v/100*56+4)+'px';hc.appendChild(b)})}
+
+function navToScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+
+function navClick(id,el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  navToScreen(id);
+}
+
+function updateConvert(v){
+  const btn=document.getElementById('convert-btn');
+  const amt=document.getElementById('cv-amount');
+  const rcv=document.getElementById('cv-receive');
+  const n=parseFloat(v)||0;
+  if(n>0){
+    amt.textContent=n.toFixed(2)+' TBV';
+    rcv.textContent=n.toFixed(2)+' Verified TBV';
+    btn.style.opacity='1';btn.style.pointerEvents='auto';
+  } else {
+    amt.textContent='—';rcv.textContent='—';
+    btn.style.opacity='.5';btn.style.pointerEvents='none';
+  }
+}
+
+function openConvertModal(){
+  const amt=parseFloat(document.getElementById('convert-amt').value)||0;
+  document.getElementById('modal-content').innerHTML=`
+    <div style="font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--white);margin-bottom:4px">Confirm Verification</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5">Review your conversion details before paying.</div>
+    <div class="verify-fee-box" style="margin-bottom:14px">
+      <div class="fee-row"><span class="fee-label">Converting</span><span class="fee-val">${amt.toFixed(2)} TBV</span></div>
+      <div class="fee-row"><span class="fee-label">You receive</span><span class="fee-val" style="color:var(--green)">${amt.toFixed(2)} Verified TBV</span></div>
+      <div class="fee-row"><span class="fee-label">Verification fee</span><span class="fee-val highlight">$1.00 USD</span></div>
+    </div>
+    <div style="background:rgba(224,26,43,.06);border:0.5px solid rgba(224,26,43,.18);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:rgba(255,255,255,.5);line-height:1.5">
+      Your $1 fee directly funds the TBV exchange listing campaign — every conversion brings the coin one step closer to trading.
+    </div>
+    <button class="btn-primary" style="margin-bottom:10px" onclick="confirmConvert(${amt})">Pay $1.00 & Verify</button>
+    <button onclick="closeModal()" style="width:100%;background:transparent;border:0.5px solid #333;color:var(--muted);border-radius:12px;padding:12px;font-size:14px;cursor:pointer;font-family:var(--font-body)">Cancel</button>
+  `;
+  document.getElementById('modal').style.display='flex';
+}
+
+function confirmConvert(amt){
+  document.getElementById('modal-content').innerHTML=`
+    <div style="padding:10px 0;text-align:center">
+      <div class="success-icon">✅</div>
+      <div style="font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--white);margin-bottom:6px">Verification Successful!</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.6">${amt.toFixed(2)} TBV has been verified.<br>$1.00 fee processed. Thank you for supporting the TBV listing!</div>
+      <div style="background:rgba(0,201,122,.08);border:0.5px solid rgba(0,201,122,.2);border-radius:12px;padding:14px;margin-bottom:18px">
+        <div style="font-size:12px;color:rgba(0,201,122,.8);margin-bottom:4px">Verified TBV balance</div>
+        <div style="font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--green)">${(300+amt).toFixed(2)} TBV</div>
+      </div>
+      <button class="btn-primary" onclick="closeModal();navToScreen('wallet')">Back to Wallet</button>
+    </div>
+  `;
+}
+
+function closeModal(){document.getElementById('modal').style.display='none'}
+
+function copyAddr(){toast('Address copied to clipboard!')}
+
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
+
+// ticker
+let bal=4287.56;
+setInterval(()=>{bal+=Math.random()*.12-.02;const el=document.getElementById('bal-num');if(el)el.textContent=bal.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',')},3200);
+</script>
